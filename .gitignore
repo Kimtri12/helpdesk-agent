@@ -1,0 +1,14 @@
+# Bí mật: API key nằm trong .env, KHÔNG commit
+.env
+
+# Môi trường Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / hệ điều hành
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
