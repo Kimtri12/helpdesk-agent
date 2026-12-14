@@ -69,7 +69,8 @@ class AgentResult:
 class LoopDetector:
     """Ba tín hiệu phát hiện lặp (slide 74).
 
-    1. Trùng action: cùng (tool, args) xuất hiện lại >= max_repeats lần trong cửa sổ.
+    1. Trùng action: cùng (tool, args) được đề xuất lần thứ max_repeats trong cửa sổ.
+       Kiểm tra TRƯỚC khi thực thi (như s1_04): lời gọi lặp bị chặn, không chạy tool.
     2. Trùng observation: args khác nhưng kết quả giống hệt >= max_repeats lần.
     3. Không tiến triển: số observation thành công mới không tăng qua no_progress_steps bước liên tiếp.
     """
@@ -89,15 +90,18 @@ class LoopDetector:
         except json.JSONDecodeError:
             return arguments.strip()
 
-    def record_call(self, name: str, arguments: str, result: dict) -> str | None:
-        """Ghi một tool call; trả lý do nếu phát hiện lặp, ngược lại None."""
+    def check_action(self, name: str, arguments: str) -> str | None:
+        """Gọi TRƯỚC khi thực thi tool; trả lý do nếu action này đã lặp quá ngưỡng."""
         action = f"{name}({self._canon_args(arguments)})"
-        obs = json.dumps(result, sort_keys=True, ensure_ascii=False)
         self.actions.append(action)
-        self.observations.append(obs)
-
         if self.actions.count(action) >= self.max_repeats:
-            return f"trùng action: {action} lặp {self.actions.count(action)} lần"
+            return f"trùng action: {action} được đề xuất lần thứ {self.actions.count(action)}"
+        return None
+
+    def record_observation(self, result: dict) -> str | None:
+        """Gọi SAU khi thực thi tool; trả lý do nếu cùng một kết quả lặp lại quá ngưỡng."""
+        obs = json.dumps(result, sort_keys=True, ensure_ascii=False)
+        self.observations.append(obs)
         if self.observations.count(obs) >= self.max_repeats:
             return f"trùng observation: cùng một kết quả lặp {self.observations.count(obs)} lần"
         return None
@@ -250,18 +254,25 @@ def run_agent(
         step_results = []
         loop_reason = None
         for call in turn.tool_calls:
+            log(f"[Bước {step}] Model gọi {call.name}({call.arguments})")
+            if detector:  # chặn action lặp TRƯỚC khi thực thi
+                loop_reason = detector.check_action(call.name, call.arguments)
+                if loop_reason:
+                    log("         -> không thực thi: lời gọi lặp lại")
+                    break
             n_calls += 1
             result = execute_tool(call.name, call.arguments)
             step_results.append(result)
             if result.get("ok"):
                 partial.append({"tool": call.name, "args": call.arguments, "result": result})
-            log(f"[Bước {step}] Model gọi {call.name}({call.arguments})")
             log(f"         -> {_short(result)}")
             messages.append(
                 {"role": "tool", "tool_call_id": call.id, "content": json.dumps(result, ensure_ascii=False)}
             )
-            if detector and loop_reason is None:
-                loop_reason = detector.record_call(call.name, call.arguments, result)
+            if detector:
+                loop_reason = detector.record_observation(result)
+                if loop_reason:
+                    break
 
         # 05 Xét điều kiện dừng do harness kiểm tra.
         if detector and loop_reason is None:

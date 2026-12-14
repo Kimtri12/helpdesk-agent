@@ -5,7 +5,7 @@ Model giả "cứng đầu": luôn gọi lookup_order với cùng một mã đơ
     python scripts/demo_stop_conditions.py
 
 Cấu hình 1: chỉ có ngân sách 8 bước  -> gọi tool 8 lần, dừng vì hết ngân sách.
-Cấu hình 2: thêm bộ phát hiện lặp    -> dừng ở lần lặp thứ 3, chuyển cho người.
+Cấu hình 2: thêm bộ phát hiện lặp    -> lần đề xuất thứ 3 bị chặn trước khi chạy, chuyển cho người.
 """
 
 import sys

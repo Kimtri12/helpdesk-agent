@@ -49,7 +49,8 @@ def test_budget_exhausted_without_detector():
 def test_detector_stops_on_third_repeat():
     turns = [ModelTurn("", [ToolCall(f"c{i}", "lookup_order", '{"order_id": "SM99999"}')]) for i in range(10)]
     r = run(scripted(turns), budget=8)
-    assert r.stop_reason == "loop_detected" and r.tool_calls == 3
+    # Lần đề xuất thứ 3 bị chặn trước khi thực thi (như s1_04): tool chỉ chạy 2 lần.
+    assert r.stop_reason == "loop_detected" and r.steps == 3 and r.tool_calls == 2
 
 
 def test_detector_catches_same_observation_with_different_args():

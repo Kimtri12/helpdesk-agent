@@ -65,7 +65,7 @@ Vòng lặp Agent (tối đa N bước)
 | `final_answer` | Model trả lời mà không gọi tool, câu trả lời không rỗng |
 | `budget_exhausted` | Hết số bước cho phép (`--budget`, mặc định 6) |
 | `token_budget_exhausted` | Tổng token vượt trần của một phiên (mặc định 40.000) |
-| `loop_detected` | Trùng action (cùng tool + args) 3 lần, trùng observation 3 lần, hoặc 3 bước liền không có thông tin mới |
+| `loop_detected` | Cùng tool + args được đề xuất lần thứ 3 (bị chặn trước khi chạy, như `s1_04`), cùng một kết quả lặp 3 lần, hoặc 3 bước liền không có thông tin mới |
 | `empty_answer` | Model trả về rỗng |
 
 Mọi trường hợp dừng bất thường đều trả lời khách là đã chuyển nhân viên, và ghi lại kết quả dở dang.
