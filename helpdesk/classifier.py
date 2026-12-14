@@ -61,12 +61,33 @@ def _format_errors(err: ValidationError) -> str:
     return "\n".join(lines)
 
 
+_RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {"name": "intent_classification", "schema": IntentClassification.model_json_schema()},
+}
+_constrained_ok = True  # tắt nếu endpoint không nhận response_format
+
+
 def _default_complete(messages: list[dict]) -> str:
+    """Gọi model với constrained output (JSON Schema) như common/llm.py của demo.
+
+    Ràng buộc schema ở API mạnh hơn chỉ dặn "trả JSON" trong prompt (slide 32), nhưng vẫn
+    giữ Pydantic validation + retry phía sau vì schema không đảm bảo nội dung đúng.
+    Endpoint không hỗ trợ response_format thì tự quay về prompt-only.
+    """
+    global _constrained_ok
+    from openai import BadRequestError
+
     from .llm import MODEL, get_client
 
-    resp = get_client().chat.completions.create(
-        model=MODEL, messages=messages, temperature=0, max_tokens=300
-    )
+    kw = dict(model=MODEL, messages=messages, temperature=0, max_tokens=300)
+    if _constrained_ok:
+        try:
+            resp = get_client().chat.completions.create(**kw, response_format=_RESPONSE_FORMAT)
+            return resp.choices[0].message.content or ""
+        except BadRequestError:
+            _constrained_ok = False
+    resp = get_client().chat.completions.create(**kw)
     return resp.choices[0].message.content or ""
 
 
