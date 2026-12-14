@@ -88,5 +88,15 @@ python scripts/demo_stop_conditions.py     # offline, không cần key
 python -m pytest                           # offline, không cần key
 ```
 
+### Kết quả chạy Buổi 1
+
+`python run_buoi1.py` chạy 3 câu hỏi mẫu với model thật và lưu toàn bộ trace vào [`runs/buoi1.txt`](runs/buoi1.txt):
+
+| # | Câu hỏi | Intent | Tool đã gọi | Kết quả |
+|---|---|---|---|---|
+| 1 | Đơn SM10234 giao tới đâu rồi? | `order_status` | `lookup_order` | Trả lời đúng trạng thái, ngày giao dự kiến, 2 bước |
+| 2 | Galaxy S24 256GB đen còn không, hết thì màu nào còn? | `product_availability` | `check_inventory` × 2 | Báo hết màu đen, ngày về hàng, gợi ý màu tím, 3 bước |
+| 3 | Đơn gần nhất (tra theo sđt) đã thanh toán chưa + iPhone 15 xanh ở Thủ Đức | `order_status` | `lookup_order` + `check_inventory` | Gọi 2 tool trong cùng một bước, trả lời cả 2 ý, 2 bước |
+
 Model mặc định `Qwen-27B` qua API FIT-AI (`https://api-fit.hcmus.edu.vn/v1`, chuẩn OpenAI).
 SDK tự thử lại lỗi 429 với exponential backoff.

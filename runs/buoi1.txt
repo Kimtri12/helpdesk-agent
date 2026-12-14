@@ -1,0 +1,68 @@
+Helpdesk Agent · Sao Mai Mobile · Lab Buổi 1
+Thời điểm chạy: 2026-12-14 22:55:55
+Model: Qwen-27B · Endpoint: https://api-fit.hcmus.edu.vn/v1 · Ngân sách: 6 bước, phát hiện lặp bật
+
+================================================================================
+CÂU HỎI 1: Chào shop, đơn hàng SM10234 của mình giao tới đâu rồi, khi nào nhận được vậy?
+================================================================================
+[Phân loại] {"intent":"order_status","order_id":"SM10234","phone":null,"reason":"Khách hỏi tình trạng và thời gian giao của đơn hàng SM10234"}
+[Bước 1] Model gọi lookup_order({"order_id": "SM10234"})
+         -> {"ok": true, "order": {"order_id": "SM10234", "created_at": "2026-12-11", "status": "shipping", "status_text": "Đang giao", "items": ["1 x Samsung Galaxy S24 256GB Tím", "1 x Ốp lưng Galaxy S24 trong suốt"], "total_vnd": 18680000, "payment": "Chuyển khoản - đã thanh toán", "carrier": "GHTK", "tra...
+[Bước 2] Model trả lời cuối, không gọi tool.
+[Dừng] final_answer sau 2 bước · 1 lần gọi tool · token vào 2158 / ra 200
+[Trả lời] Chào anh/chị, đơn **SM10234** của mình đang ở trạng thái **Đang giao** ạ.
+
+- **Sản phẩm:** 1 x Samsung Galaxy S24 256GB Tím + 1 x Ốp lưng Galaxy S24 trong suốt
+- **Đơn vị vận chuyển:** GHTK (mã theo dõi: GHTK5521907)
+- **Cập nhật gần nhất (13/12, 18:40):** Đã tới kho trung chuyển Đà Nẵng
+- **Dự kiến giao:** 15/12
+
+Anh/chị có thể theo dõi thêm tại mã GHTK5521907. Nếu cần hỗ trợ khác, Sao Mai luôn sẵn sàng ạ!
+
+================================================================================
+CÂU HỎI 2: Shop còn Galaxy S24 256GB màu đen không? Nếu hết thì màu nào còn, giá bao nhiêu?
+================================================================================
+[Phân loại] {"intent":"product_availability","order_id":null,"phone":null,"reason":"Khách hỏi tình trạng tồn kho và giá của Galaxy S24 256GB màu đen"}
+[Bước 1] Model gọi check_inventory({"product": "Galaxy S24", "storage": "256GB", "color": "đen"})
+         -> {"ok": true, "items": [{"sku": "SS-S24-256-BLK", "name": "Samsung Galaxy S24 256GB Đen", "price_vnd": 18490000, "in_stock": false, "stock_by_location": {}, "restock_date": "2026-12-18"}]}
+[Bước 2] Model gọi check_inventory({"product": "Galaxy S24", "storage": "256GB"})
+         -> {"ok": true, "items": [{"sku": "SS-S24-256-VIO", "name": "Samsung Galaxy S24 256GB Tím", "price_vnd": 18490000, "in_stock": true, "stock_by_location": {"Quận 1": 1, "Thủ Đức": 3, "Kho online": 6}}, {"sku": "SS-S24-256-BLK", "name": "Samsung Galaxy S24 256GB Đen", "price_vnd": 18490000, "in_stock"...
+[Bước 3] Model trả lời cuối, không gọi tool.
+[Dừng] final_answer sau 3 bước · 2 lần gọi tool · token vào 3407 / ra 238
+[Trả lời] Chào anh/chị, Sao Mai xin báo:
+
+- **Galaxy S24 256GB màu Đen**: hiện **hết hàng** ở cả 2 cửa hàng và kho online. Dự kiến về lại ngày **18/12/2026**.
+- **Màu còn hàng (256GB)**: **Tím** – giá **18.490.000đ**
+  - Quận 1: 1 máy
+  - Thủ Đức: 3 máy
+  - Kho online: 6 máy
+
+Anh/chị có muốn đặt máy màu Tím không ạ?
+
+================================================================================
+CÂU HỎI 3: Mình là An, sđt 0909 123 456. Đơn gần nhất của mình đã thanh toán chưa? Tiện cho hỏi iPhone 15 128GB màu xanh còn hàng ở cửa hàng Thủ Đức không?
+================================================================================
+[Phân loại] {"intent":"order_status","order_id":null,"phone":"0909123456","reason":"Khách hỏi tình trạng thanh toán của đơn hàng gần nhất, kèm theo hỏi tồn kho sản phẩm."}
+[Bước 1] Model gọi lookup_order({"phone": "0909123456"})
+         -> {"ok": true, "count": 2, "orders": [{"order_id": "SM10242", "created_at": "2026-12-14", "status": "pending", "status_text": "Chờ thanh toán / xác nhận", "items": ["1 x Tai nghe AirPods 4"], "total_vnd": 3290000, "payment": "Chuyển khoản - chờ thanh toán", "carrier": null, "tracking_code": null, "...
+[Bước 1] Model gọi check_inventory({"product": "iPhone 15", "storage": "128GB", "color": "xanh"})
+         -> {"ok": true, "items": [{"sku": "IP15-128-BLU", "name": "iPhone 15 128GB Xanh dương", "price_vnd": 19990000, "in_stock": true, "stock_by_location": {"Thủ Đức": 1, "Kho online": 3}}]}
+[Bước 2] Model trả lời cuối, không gọi tool.
+[Dừng] final_answer sau 2 bước · 2 lần gọi tool · token vào 2475 / ra 244
+[Trả lời] Chào anh An, Sao Mai xin trả lời:
+
+**Đơn gần nhất (SM10242, đặt 14/12/2026):**
+- Sản phẩm: 1 x Tai nghe AirPods 4 – 3.290.000đ
+- Trạng thái: **Chưa thanh toán** – đang chờ anh chuyển khoản.
+
+**iPhone 15 128GB màu xanh (xanh dương):**
+- Còn hàng, giá 19.990.000đ
+- Cửa hàng Thủ Đức: **còn 1 máy** (kho online còn 3)
+
+Anh cần Sao Mai hỗ trợ thêm gì không ạ?
+
+================================================================================
+TỔNG KẾT
+Câu 1: intent=order_status · stop_reason=final_answer · 2 bước · 1 tool call · token 2158+200
+Câu 2: intent=product_availability · stop_reason=final_answer · 3 bước · 2 tool call · token 3407+238
+Câu 3: intent=order_status · stop_reason=final_answer · 2 bước · 2 tool call · token 2475+244
