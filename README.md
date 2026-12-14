@@ -32,3 +32,61 @@ Tin nhắn không thuộc 5 loại trên (chào hỏi, hỏi chuyện ngoài l�
 
 Agent **chỉ đọc** dữ liệu ở Buổi 1. Các hành động sau phải chuyển cho nhân viên (sẽ làm ở các buổi sau):
 hoàn tiền, duyệt đổi trả, hủy đơn đã giao cho đơn vị vận chuyển, thay đổi giá.
+
+## Buổi 1 · Helpdesk Agent tối thiểu
+
+```
+Tin nhắn khách
+   │
+   ▼
+[Tính năng 1] classify() ──► IntentClassification {intent, order_id, phone, reason}   (Pydantic, retry khi sai)
+   │
+   ▼
+Vòng lặp Agent (tối đa N bước)
+   01 Dựng ngữ cảnh ─► 02 Model chọn: gọi tool / trả lời cuối ─► 03 Harness kiểm tra + chạy tool
+   ─► 04 Ghi observation ─► 05 Xét điều kiện dừng: xong · hết ngân sách · phát hiện lặp → chuyển người
+```
+
+| File | Nội dung |
+|---|---|
+| `helpdesk/schemas.py` | Schema Pydantic `IntentClassification`: `intent`, `order_id`, `phone`, `reason` |
+| `helpdesk/classifier.py` | Phân loại tin nhắn ra JSON đúng schema, retry kèm lỗi theo field |
+| `helpdesk/tools.py` | 2 Tool chỉ đọc: `lookup_order`, `check_inventory`; kiểm tra tên và tham số trước khi chạy |
+| `data/*.json` | Dữ liệu giả: đơn hàng, tồn kho |
+| `helpdesk/agent.py` | Vòng lặp Agent: ngân sách bước, ngân sách token, `LoopDetector` (3 tín hiệu lặp) |
+| `main.py` | Chạy Agent cho một tin nhắn |
+| `scripts/demo_stop_conditions.py` | So sánh chỉ có ngân sách và có thêm bộ phát hiện lặp (offline) |
+| `tests/` | Test chạy offline bằng model giả |
+
+### Điều kiện dừng (do harness kiểm tra, không hỏi model "xong chưa")
+
+| stop_reason | Khi nào |
+|---|---|
+| `final_answer` | Model trả lời mà không gọi tool, câu trả lời không rỗng |
+| `budget_exhausted` | Hết số bước cho phép (`--budget`, mặc định 6) |
+| `token_budget_exhausted` | Tổng token vượt trần của một phiên (mặc định 40.000) |
+| `loop_detected` | Trùng action (cùng tool + args) 3 lần, trùng observation 3 lần, hoặc 3 bước liền không có thông tin mới |
+| `empty_answer` | Model trả về rỗng |
+
+Mọi trường hợp dừng bất thường đều trả lời khách là đã chuyển nhân viên, và ghi lại kết quả dở dang.
+
+## Cách chạy
+
+Yêu cầu: Python 3.10 trở lên.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env      # rồi mở .env, dán API key FIT-AI vào FIT_API_KEY
+```
+
+```powershell
+python main.py "Đơn SM10234 của mình giao tới đâu rồi?"
+python main.py --budget 2 "Shop còn iPhone 15 màu đen không?"
+python scripts/demo_stop_conditions.py     # offline, không cần key
+python -m pytest                           # offline, không cần key
+```
+
+Model mặc định `Qwen-27B` qua API FIT-AI (`https://api-fit.hcmus.edu.vn/v1`, chuẩn OpenAI).
+SDK tự thử lại lỗi 429 với exponential backoff.
